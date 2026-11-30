@@ -17,3 +17,15 @@
 об абитуриентах.
 Цель системы — повышение эффективности
 работы деканата.
+
+## Практическая работа №3
+
+Разработана архитектурная модель ИС деканата
+на основе результатов ПР1 и ПР2.
+
+- [Архитектурная документация](docs/ARCHITECTURE.md)
+- [Аудит согласованности](docs/consistency-check.md)
+- [Диаграммы C4](docs/06-c4)
+- [Архитектурные решения ADR](docs/adr)
+- [Результаты автоматической сборки](https://github.com/dbrazhnik33/uml-brazhnik-04/actions)
+- [Успешный запуск CI](https://github.com/dbrazhnik33/uml-brazhnik-04/actions/workflows/diagrams.yml)
