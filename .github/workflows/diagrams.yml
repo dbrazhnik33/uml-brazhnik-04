@@ -1,0 +1,85 @@
+name: Render diagrams
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz fonts-dejavu-core
+
+      - name: Download PlantUML
+        run: |
+          curl -fL --retry 3 \
+            -o plantuml.jar \
+            https://github.com/plantuml/plantuml/releases/download/v1.2025.2/plantuml-1.2025.2.jar
+
+      - name: Render PNG and SVG
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf out/png out/svg
+
+          while IFS= read -r -d '' source; do
+
+            echo "Rendering: $source"
+
+            relative="${source#docs/}"
+            base="${relative%.puml}"
+
+            for format in png svg; do
+
+              temp=$(mktemp -d)
+
+              java -jar plantuml.jar \
+                -charset UTF-8 \
+                -failfast2 \
+                -t"$format" \
+                -o "$temp" \
+                "$source"
+
+              mapfile -t images < <(
+                find "$temp" -maxdepth 1 -type f -name "*.$format"
+              )
+
+              if [ "${#images[@]}" -ne 1 ]; then
+                echo "Expected one diagram: $source"
+                exit 1
+              fi
+
+              mkdir -p "out/$format/$(dirname "$base")"
+
+              cp "${images[0]}" "out/$format/$base.$format"
+
+              rm -rf "$temp"
+
+            done
+
+          done < <(find docs -type f -name '*.puml' -print0)
+
+      - name: Upload rendered diagrams
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagrams
+          path: out/
+          if-no-files-found: error
