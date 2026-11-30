@@ -93,14 +93,20 @@ package "Контингент" as Contingent {
         - вернутьВЧерновик() : void
     }
 
-    class "Приказ_Об_Отчислении" as ExpulsionOrder
+    class "Приказ_Об_Отчислении" as ExpulsionOrder {
+        + зарегистрировать() : String
+    }
 
-    class "Приказ_О_Переводе" as TransferOrder
+    class "Приказ_О_Переводе" as TransferOrder {
+        + зарегистрировать() : String
+    }
 
     class "Реестр_Студентов" as Registry {
         + существует(код : String) : boolean
+        + найтиСтудента(id : int) : Студент
         + зачислить(код : String, фио : String, группа : Учебная_Группа) : Студент
     }
+    
 
     EnrollmentOrder --|> Order
     ExpulsionOrder --|> Order
@@ -123,6 +129,13 @@ package "Контингент" as Contingent {
     EnrollmentOrder ..> Registry : регистрация
 
     EnrollmentOrder ..> StudyGroup : проверка мест
+
+    class "ПриказЗарегистрирован" as EnrollmentEvent <<signal>> {
+        + id : String
+        + номер : String
+    }
+
+    EnrollmentOrder ..> EnrollmentEvent : формирует
 }
 
 package "Аттестация" as Attestation {
@@ -133,7 +146,8 @@ package "Аттестация" as Attestation {
         - начало : Date
         - окончание : Date
         + результатыДля(студент : Студент) : List<Результат_Аттестации>
-    }
+        + учестьРезультат(студент : Студент, дисциплина : Дисциплина, оценка : int, дата : Date) : Результат_Аттестации
+    }   
 
     class "Дисциплина" as Discipline {
         - id : int
@@ -145,6 +159,7 @@ package "Аттестация" as Attestation {
         - оценка : int
         - дата : Date
         + являетсяНеудовлетворительным() : boolean
+        + зарегистрироватьЗадолженность() : Задолженность
     }
 
     class "Задолженность" as Debt {
@@ -207,6 +222,27 @@ note right of Debt
     Закрывается после успешной пересдачи.
     Дата закрытия и оценка пересдачи
     отсутствуют у открытого долга.
+end note
+
+interface "ИС приёмной комиссии" as AdmissionSystem {
+    + получитьСведения(код : String) : String
+}
+
+interface "SSO вуза" as SSOSystem {
+    + проверитьТокен(токен : String) : boolean
+}
+
+EnrollmentOrder ..> AdmissionSystem : получает сведения
+
+note left of SSOSystem
+    Внешний контракт аутентификации.
+    Используется компонентом AuthGateway.
+end note
+
+note left of EnrollmentEvent
+    Событие фиксируется вместе
+    с регистрацией приказа.
+    Доставляется асинхронно.
 end note
 
 @enduml
