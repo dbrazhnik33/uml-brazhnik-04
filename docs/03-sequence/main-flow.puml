@@ -1,0 +1,111 @@
+@startuml main_flow
+!include ../../_style.puml
+
+title ВИ-01. Оформление приказа о зачислении
+
+hide footbox
+skinparam ParticipantPadding 10
+skinparam sequenceMessageAlign center
+
+actor "ИС приёмной\nкомиссии" as adm
+actor "Сотрудник\nдеканата" as emp
+participant "приказ :\nПриказ_О_Зачислении" as ord
+actor "Декан" as dean
+participant "реестр :\nРеестр_Студентов" as reg
+participant "группа :\nУчебная_Группа" as grp
+
+== Подготовка приказа ==
+
+emp -> ord : получить Сведения(код)
+activate ord
+
+ord -> adm : получить Сведения(код)
+activate adm
+adm --> ord : данные абитуриента
+deactivate adm
+
+ord --> emp : сведения
+deactivate ord
+
+emp -> ord : заполнить(группа, основание)
+activate ord
+ord --> emp : черновик заполнен
+deactivate ord
+
+opt Требуется уточнение основания
+    emp -> ord : уточнить Основание(текст)
+    activate ord
+    ord --> emp : основание обновлено
+    deactivate ord
+end
+
+== Проверка данных ==
+
+emp -> ord : проверить Готовность()
+activate ord
+
+ord -> ord : проверить Основание()
+
+ord -> reg : существует(код)
+activate reg
+reg --> ord : false
+deactivate reg
+
+ord -> grp : есть Свободные Места()
+activate grp
+grp --> ord : true
+deactivate grp
+
+ord --> emp : проверки пройдены
+deactivate ord
+
+== Согласование приказа ==
+
+emp -> ord : направить На Согласование()
+activate ord
+ord --> emp : НА_СОГЛАСОВАНИИ
+deactivate ord
+
+dean -> ord : начать Рассмотрение()
+activate ord
+ord --> dean : проект приказа
+deactivate ord
+
+dean -> ord : утвердить()
+activate ord
+ord --> dean : УТВЕРЖДЁН
+deactivate ord
+
+== Регистрация студента ==
+
+emp -> ord : зарегистрировать(реестр)
+activate ord
+
+critical Проверка и регистрация
+
+    ord -> ord : проверить Основание()
+
+    ord -> reg : существует(код)
+    activate reg
+    reg --> ord : false
+    deactivate reg
+
+    ord -> grp : есть Свободные Места()
+    activate grp
+    grp --> ord : true
+    deactivate grp
+
+    ord -> reg : зачислить(код, ФИО, группа)
+    activate reg
+    reg --> ord : студент и номер зачётки
+    deactivate reg
+
+    ord -> ord : записать Номер И Дату()
+
+end
+
+ord ->> emp : Приказ Зарегистрирован(номер)
+ord --> emp : номер приказа
+deactivate ord
+
+@enduml
