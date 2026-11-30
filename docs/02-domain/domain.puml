@@ -1,0 +1,132 @@
+@startuml domain
+!include ../../_style.puml
+
+title ИС деканата — модель предметной области
+hide circle
+skinparam classAttributeIconSize 0
+
+package "Контингент" as Contingent {
+
+    class "Факультет" as Faculty {
+        - id : int
+        - название : String
+    }
+
+    class "Учебная_Группа" as StudyGroup {
+        - номер : String
+        - курс : int
+        - вместимость : int
+        + есть_Свободные_Места() : boolean
+    }
+
+    class "Студент" as Student {
+        - id : int
+        - фио : String
+        - код_Абитуриента : String
+        - номер_Зачетной_Книжки : String
+        - статус : Статус_Студента
+        + перевести(группа : Учебная_Группа) : void
+        + отчислить() : void
+    }
+
+    enum "Статус_Студента" as StudentStatus {
+        АКТИВЕН
+        ОТЧИСЛЕН
+    }
+
+    abstract class "Приказ" as Order {
+        - номер : String
+        - дата : Date
+        - основание : String
+    }
+
+    class "Приказ_О_Зачислении" as EnrollmentOrder
+    class "Приказ_Об_Отчислении" as ExpulsionOrder
+    class "Приказ_О_Переводе" as TransferOrder
+
+    EnrollmentOrder --|> Order
+    ExpulsionOrder --|> Order
+    TransferOrder --|> Order
+
+    Faculty "1" o-- "0..*" StudyGroup
+
+    StudyGroup "0..1" -- "0..*" Student : текущая группа
+
+    Student "1" -- "1..*" Order : история приказов
+
+    EnrollmentOrder "0..*" --> "1" StudyGroup : группа зачисления
+
+    TransferOrder "0..*" --> "1" StudyGroup : прежняя группа
+
+    TransferOrder "0..*" --> "1" StudyGroup : новая группа
+}
+
+package "Аттестация" as Attestation {
+
+    class "Сессия" as AcademicSession {
+        - id : int
+        - семестр : int
+        - начало : Date
+        - окончание : Date
+        + результаты_Для(студент : Студент) : List<РезультатАттестации>
+    }
+
+    class "Дисциплина" as Discipline {
+        - id : int
+        - название : String
+    }
+
+    class "Результат_Аттестации" as Result {
+        - id : int
+        - оценка : int
+        - дата : Date
+        + является_Неудовлетворительным() : boolean
+    }
+
+    class "Задолженность" as Debt {
+        - id : int
+        - дата_Возникновения : Date
+        - дата_Закрытия : Date [0..1]
+        - оценка_Пересдачи : int [0..1]
+        - статус : Статус_Задолженности
+        + закрыть(оценка : int, дата : Date) : void
+    }
+
+    enum "Статус_Задолженности" as DebtStatus {
+        ОТКРЫТА
+        ЗАКРЫТА
+    }
+
+    AcademicSession "1" *-- "0..*" Result
+
+    Discipline "1" -- "0..*" Result
+
+    Result "1" -- "0..1" Debt
+}
+
+Student "1" -- "0..*" Result
+
+AcademicSession ..> Student : использует
+
+Attestation ..> Contingent : <<use>>
+
+note right of Student
+    Активный студент имеет одну группу.
+    Отчисленный студент не имеет
+    текущей учебной группы.
+end note
+
+note right of Result
+    Допустимые оценки: 2, 3, 4, 5.
+    Результат уникален для сочетания
+    студента, дисциплины и сессии.
+    Оценка 2 требует регистрации долга.
+end note
+
+note right of Debt
+    Закрывается при успешной пересдаче.
+    Дата закрытия и оценка пересдачи
+    отсутствуют у открытого долга.
+end note
+
+@enduml
