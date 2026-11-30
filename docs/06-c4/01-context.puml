@@ -1,0 +1,28 @@
+@startuml c4_context
+!include <C4/C4_Context>
+
+title Уровень 1 — Context: ИС деканата
+
+LAYOUT_TOP_DOWN()
+
+Person(student, "Студент", "Просматривает успеваемость")
+Person(employee, "Сотрудник деканата", "Ведёт учёт студентов и приказов")
+Person(teacher, "Преподаватель", "Вносит оценки и результаты пересдач")
+Person(dean, "Декан", "Рассматривает и утверждает приказы")
+
+System(deanery, "ИС деканата", "Учёт контингента, приказов, сессий и задолженностей")
+
+System_Ext(admission, "ИС приёмной комиссии", "Предоставляет сведения об абитуриентах")
+System_Ext(sso, "SSO вуза", "Единая аутентификация пользователей")
+
+Rel(student, deanery, "Просматривает успеваемость", "HTTPS")
+Rel(employee, deanery, "Оформляет приказы и ведёт учёт", "HTTPS")
+Rel(teacher, deanery, "Вносит результаты аттестации", "HTTPS")
+Rel(dean, deanery, "Согласовывает приказы", "HTTPS")
+
+Rel(deanery, admission, "Получает сведения об абитуриентах", "JSON/HTTPS")
+Rel(deanery, sso, "Аутентифицирует пользователей", "OIDC/HTTPS")
+
+SHOW_LEGEND()
+
+@enduml

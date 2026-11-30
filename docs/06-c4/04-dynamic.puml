@@ -1,0 +1,34 @@
+@startuml c4_dynamic
+!include <C4/C4_Dynamic>
+
+title Динамический вид C4 — зачисление студента
+
+LAYOUT_TOP_DOWN()
+
+Person(employee, "Сотрудник деканата")
+Person(dean, "Декан")
+
+Container(staff, "АРМ сотрудников деканата", "React")
+Container(api, "Backend API", "Java / Spring Boot")
+ContainerDb(db, "Основная БД", "PostgreSQL")
+Container(worker, "Фоновый обработчик", "Java / Spring Boot")
+
+System_Ext(admission, "ИС приёмной комиссии")
+
+RelIndex(1, employee, staff, "Вводит код абитуриента", "HTTPS")
+RelIndex(2, staff, api, "Запрашивает сведения", "JSON/HTTPS")
+RelIndex(3, api, admission, "Получает данные абитуриента", "JSON/HTTPS")
+RelIndex(4, employee, staff, "Заполняет и направляет приказ", "HTTPS")
+RelIndex(5, staff, api, "Передаёт черновик на проверку", "JSON/HTTPS")
+RelIndex(6, api, db, "Проверяет данные и сохраняет приказ на согласовании", "JDBC")
+RelIndex(7, dean, staff, "Рассматривает и утверждает приказ", "HTTPS")
+RelIndex(8, staff, api, "Передаёт решение декана", "JSON/HTTPS")
+RelIndex(9, api, db, "Сохраняет решение", "JDBC")
+RelIndex(10, employee, staff, "Запускает регистрацию", "HTTPS")
+RelIndex(11, staff, api, "Регистрирует приказ", "JSON/HTTPS")
+RelIndex(12, api, db, "Повторно проверяет условия и сохраняет студента, приказ и событие", "JDBC")
+RelIndex(13, worker, api, "Запускает обработку события", "JSON/HTTPS")
+RelIndex(14, api, db, "Создаёт уведомление и отмечает событие обработанным", "JDBC")
+RelIndex(15, staff, api, "Запрашивает новые уведомления", "JSON/HTTPS")
+
+@enduml

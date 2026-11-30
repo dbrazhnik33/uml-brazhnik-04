@@ -1,0 +1,41 @@
+@startuml deployment
+!include ../../_style.puml
+
+title Диаграмма развёртывания — ИС деканата
+
+node "Рабочее место пользователя" as client {
+    artifact "Веб-браузер" as browser
+}
+
+node "Веб-сервер\nLinux / Nginx" as web {
+    artifact "student-portal" as portal
+    artifact "staff-portal" as staff
+}
+
+node "Сервер приложений\nLinux / Java 21" as app {
+    artifact "Backend API\nbackend.jar" as api
+    artifact "worker.jar" as worker
+}
+
+node "Сервер базы данных\nLinux" as dbserver {
+    database "PostgreSQL" as db
+}
+
+node "Внешние системы вуза" as external {
+    node "ИС приёмной комиссии" as admission
+    node "SSO вуза" as sso
+}
+
+browser --> portal : HTTPS / 443
+browser --> staff : HTTPS / 443
+
+browser --> api : JSON / HTTPS / 443
+worker --> api : JSON / HTTPS / 443
+
+api --> db : JDBC / 5432
+api --> admission : JSON / HTTPS / 443
+api --> sso : OIDC / HTTPS / 443
+
+browser ..> sso : HTTPS / 443\nВход пользователя
+
+@enduml

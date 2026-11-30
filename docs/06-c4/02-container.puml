@@ -1,0 +1,46 @@
+@startuml c4_container
+!include <C4/C4_Container>
+
+title Уровень 2 — Container: ИС деканата
+
+LAYOUT_TOP_DOWN()
+
+Person(student, "Студент")
+Person(employee, "Сотрудник деканата")
+Person(teacher, "Преподаватель")
+Person(dean, "Декан")
+
+System_Ext(admission, "ИС приёмной комиссии")
+System_Ext(sso, "SSO вуза")
+
+System_Boundary(deanery, "ИС деканата") {
+
+    Container(portal, "Личный кабинет студента", "React", "Просмотр оценок и задолженностей")
+
+    Container(staff, "АРМ сотрудников деканата", "React", "Приказы, согласование и аттестация")
+
+    Container(api, "Backend API", "Java / Spring Boot", "Бизнес-логика и REST API")
+
+    ContainerDb(db, "Основная БД", "PostgreSQL", "Студенты, группы, приказы, оценки и события")
+
+    Container(worker, "Фоновый обработчик", "Java / Spring Boot", "Таймауты согласования и доставка уведомлений")
+}
+
+Rel(student, portal, "Просматривает успеваемость", "HTTPS")
+
+Rel(employee, staff, "Оформляет приказы и ведёт учёт", "HTTPS")
+Rel(teacher, staff, "Вносит результаты аттестации", "HTTPS")
+Rel(dean, staff, "Согласовывает приказы", "HTTPS")
+
+Rel(portal, api, "Запрашивает данные", "JSON/HTTPS")
+Rel(staff, api, "Выполняет операции", "JSON/HTTPS")
+
+Rel(api, db, "Читает и сохраняет данные", "JDBC/SQL")
+Rel(api, admission, "Получает сведения об абитуриентах", "JSON/HTTPS")
+Rel(api, sso, "Аутентифицирует пользователей", "OIDC/HTTPS")
+
+Rel(worker, api, "Обрабатывает таймауты и события", "JSON/HTTPS")
+
+SHOW_LEGEND()
+
+@enduml

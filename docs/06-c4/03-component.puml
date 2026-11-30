@@ -1,0 +1,61 @@
+@startuml c4_component
+!include <C4/C4_Component>
+
+title Уровень 3 — Component: Backend API
+
+LAYOUT_TOP_DOWN()
+
+Container(portal, "Личный кабинет студента", "React")
+Container(staff, "АРМ сотрудников деканата", "React")
+Container(worker, "Фоновый обработчик", "Java / Spring Boot")
+ContainerDb(db, "Основная БД", "PostgreSQL")
+
+System_Ext(admission, "ИС приёмной комиссии")
+System_Ext(sso, "SSO вуза")
+
+Container_Boundary(api, "Backend API") {
+
+    Component(controller, "RESTController", "Spring MVC", "Принимает запросы пользователей")
+
+    Component(orders, "OrderService", "Java", "Оформление и согласование приказов")
+
+    Component(registry, "RegistryService", "Java", "Учёт студентов, факультетов и групп")
+
+    Component(attestation, "AttestationService", "Java", "Оценки, сессии и задолженности")
+
+    Component(admissionGateway, "AdmissionGateway", "Java", "Интеграция с приёмной комиссией")
+
+    Component(authGateway, "AuthGateway", "Spring Security", "Аутентификация и контроль доступа")
+
+    Component(repositories, "Repositories", "Spring Data JPA", "Хранение доменных объектов")
+
+    Component(jobs, "JobService", "Java", "Обработка таймаутов и событий")
+}
+
+Rel(portal, controller, "Запрашивает успеваемость", "JSON/HTTPS")
+Rel(staff, controller, "Выполняет операции", "JSON/HTTPS")
+Rel(worker, jobs, "Запускает фоновые задачи", "JSON/HTTPS")
+
+Rel(controller, authGateway, "Проверяет доступ")
+Rel(controller, orders, "Управляет приказами")
+Rel(controller, registry, "Получает сведения о студентах")
+Rel(controller, attestation, "Управляет аттестацией")
+
+Rel(orders, registry, "Проверяет и регистрирует студентов")
+Rel(orders, admissionGateway, "Запрашивает сведения")
+Rel(orders, repositories, "Сохраняет приказы и события")
+
+Rel(registry, repositories, "Работает с контингентом")
+Rel(attestation, registry, "Проверяет статус студента")
+Rel(attestation, repositories, "Сохраняет оценки и долги")
+
+Rel(jobs, orders, "Отменяет просроченные приказы")
+Rel(jobs, repositories, "Обрабатывает события")
+
+Rel(repositories, db, "Читает и сохраняет данные", "JDBC/SQL")
+Rel(admissionGateway, admission, "Получает сведения", "JSON/HTTPS")
+Rel(authGateway, sso, "Проверяет учётную запись", "OIDC/HTTPS")
+
+SHOW_LEGEND()
+
+@enduml
