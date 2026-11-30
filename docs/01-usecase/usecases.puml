@@ -1,0 +1,50 @@
+@startuml
+!include ../../_style.puml
+
+title ИС деканата — варианты использования
+left to right direction
+
+actor "Студент" as Student
+actor "Преподаватель" as Teacher
+actor "Сотрудник деканата" as Employee
+actor "Декан" as Dean
+actor "ИС приёмной комиссии" as Admission <<system>>
+
+Dean --|> Employee
+
+rectangle "Информационная система деканата" {
+
+    usecase "ВИ-01. Оформить приказ\nо зачислении" as UC01
+    usecase "ВИ-02. Оформить приказ\nоб отчислении" as UC02
+    usecase "ВИ-03. Перевести студента\nмежду группами" as UC03
+    usecase "ВИ-04. Учесть результат\nсессии" as UC04
+    usecase "ВИ-05. Просмотреть\nуспеваемость" as UC05
+    usecase "ВИ-06. Зарегистрировать\nзадолженность" as UC06
+    usecase "ВИ-07. Ликвидировать\nзадолженность" as UC07
+    usecase "ВИ-08. Проверить\nоснования приказа" as UC08
+}
+
+Employee -- UC01
+Employee -- UC02
+Employee -- UC03
+Employee -- UC05
+Employee -- UC07
+
+Dean -- UC01 : утверждает
+Dean -- UC02 : утверждает
+Dean -- UC03 : утверждает
+
+Teacher -- UC04
+Teacher -- UC07
+
+Student -- UC05
+
+UC01 -- Admission
+
+UC01 ..> UC08 : <<include>>
+UC02 ..> UC08 : <<include>>
+UC03 ..> UC08 : <<include>>
+
+UC06 ..> UC04 : <<extend>>\n[оценка = 2]
+
+@enduml
