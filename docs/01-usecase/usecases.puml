@@ -1,4 +1,4 @@
-@startuml
+@startuml usecases
 !include ../../_style.puml
 
 title ИС деканата — варианты использования
@@ -8,7 +8,9 @@ actor "Студент" as Student
 actor "Преподаватель" as Teacher
 actor "Сотрудник деканата" as Employee
 actor "Декан" as Dean
+
 actor "ИС приёмной комиссии" as Admission <<system>>
+actor "SSO вуза" as SSO <<system>>
 
 Dean --|> Employee
 
@@ -22,6 +24,7 @@ rectangle "Информационная система деканата" {
     usecase "ВИ-06. Зарегистрировать\nзадолженность" as UC06
     usecase "ВИ-07. Ликвидировать\nзадолженность" as UC07
     usecase "ВИ-08. Проверить\nоснования приказа" as UC08
+    usecase "ВИ-09. Авторизоваться" as UC09
 }
 
 Employee -- UC01
@@ -29,6 +32,7 @@ Employee -- UC02
 Employee -- UC03
 Employee -- UC05
 Employee -- UC07
+Employee -- UC09
 
 Dean -- UC01 : утверждает
 Dean -- UC02 : утверждает
@@ -36,10 +40,13 @@ Dean -- UC03 : утверждает
 
 Teacher -- UC04
 Teacher -- UC07
+Teacher -- UC09
 
 Student -- UC05
+Student -- UC09
 
 UC01 -- Admission
+UC09 -- SSO
 
 UC01 ..> UC08 : <<include>>
 UC02 ..> UC08 : <<include>>
