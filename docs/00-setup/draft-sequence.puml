@@ -1,0 +1,18 @@
+@startuml
+!include ../../_style.puml
+
+title Внесение результата экзамена
+
+actor "Преподаватель" as Teacher
+participant "Интерфейс системы" as UI
+participant "ИС деканата" as System
+database "База данных" as DB
+
+Teacher -> UI : Внести оценку студента
+UI -> System : Передать данные аттестации
+System -> DB : Сохранить результат
+DB --> System : Результат сохранён
+System --> UI : Подтверждение
+UI --> Teacher : Оценка успешно внесена
+
+@enduml

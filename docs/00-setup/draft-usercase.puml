@@ -1,0 +1,25 @@
+@startuml
+!include ../../_style.puml
+
+title ИС деканата — пробник
+left to right direction
+
+actor "Студент" as Student
+actor "Сотрудник деканата" as Employee
+actor "Преподаватель" as Teacher
+
+rectangle "ИС деканата" {
+    usecase "Зачислить студента" as UC1
+    usecase "Отчислить студента" as UC2
+    usecase "Перевести студента" as UC3
+    usecase "Учесть результаты сессии" as UC4
+    usecase "Посмотреть успеваемость" as UC5
+}
+
+Employee -- UC1
+Employee -- UC2
+Employee -- UC3
+Teacher -- UC4
+Student -- UC5
+
+@enduml
