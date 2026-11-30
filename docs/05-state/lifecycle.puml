@@ -1,0 +1,82 @@
+@startuml lifecycle
+!include ../../_style.puml
+
+title Жизненный цикл приказа о зачислении
+hide empty description
+
+state "ЧЕРНОВИК" as Draft
+
+state "НА_СОГЛАСОВАНИИ" as Review {
+
+    state "ОЖИДАЕТ_ДЕКАНА" as Waiting
+    state "ПРОВЕРЯЕТСЯ_ДЕКАНОМ" as Checking
+
+    [*] --> Waiting
+
+    Waiting : entry / установитьЭтап(ОЖИДАЕТ_ДЕКАНА)
+
+    Checking : entry / установитьЭтап(ПРОВЕРЯЕТСЯ_ДЕКАНОМ)
+
+    Waiting --> Checking : начать рассмотрение()\n[срок не истёк]
+}
+
+state "УТВЕРЖДЁН" as Approved
+state "ЗАРЕГИСТРИРОВАН" as Registered
+state "ОТКЛОНЁН" as Rejected
+state "ОТМЕНЁН" as Cancelled
+
+state Success <<end>>
+state Failure <<end>>
+
+Draft : entry / очистить решение()
+
+Review : entry / назначить срок(48 ч)
+Review : exit / очистить этап и срок()
+
+[*] --> Draft
+
+Draft --> Review : направить на согласование()\n[проверки пройдены]
+
+Draft --> Draft : направить на согласование()\n[проверки не пройдены]\n/ сообщить причины()
+
+Draft --> Cancelled : отменить()\n/ закрыть без регистрации()
+
+Checking --> Draft : вернуть на доработку()\n[срок не истёк]
+
+Checking --> Approved : утвердить()\n[срок не истёк]\n/ записать решение()
+
+Checking --> Rejected : отклонить()\n[срок не истёк]\n/ записать причину()
+
+Review --> Cancelled : after(48 ч)\n[решения нет]\n/ отменить по таймауту()
+
+Review --> Cancelled : отменить()\n/ закрыть без регистрации()
+
+Approved --> Registered : зарегистрировать(реестр)\n[условия выполнены и запись успешна]\n/ записать номер и дату()
+
+Approved --> Approved : зарегистрировать(реестр)\n[условия выполнены и запись неуспешна]\n/ откатить изменения()
+
+Approved --> Draft : зарегистрировать(реестр)\n[условия не выполнены]\n/ вернуть в черновик()
+
+Approved --> Cancelled : отменить()\n/ закрыть без регистрации()
+
+Registered --> Success : / завершить успешно()
+
+Rejected --> Failure : / завершить без зачисления()
+
+Cancelled --> Failure : / завершить без зачисления()
+
+note right of Review
+    Срок отсчитывается с момента
+    направления на согласование.
+    Таймаут действует в обоих
+    вложенных состояниях.
+end note
+
+note right of Registered
+    Студент, номер и дата приказа
+    сохраняются одной транзакцией.
+    Отмена зарегистрированного
+    приказа не допускается.
+end note
+
+@enduml
