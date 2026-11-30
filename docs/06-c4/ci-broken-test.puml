@@ -1,7 +1,0 @@
-@startuml ci_broken
-
-!include nonexistent-pr3-test-file.puml
-
-Alice -> Bob : Проверка CI
-
-@enduml
